@@ -9,6 +9,6 @@ class ReleaseTree : Timber.DebugTree() {
         if (priority == Log.VERBOSE || priority == Log.DEBUG || priority == Log.INFO) {
             return
         }
-        super.log(priority, "${Constants.TAG}$tag", message, t)
+        super.log(priority, "${Constants.TAG}-$tag", message, t)
     }
 }

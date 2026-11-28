@@ -3,7 +3,6 @@ package cn.super12138.todo.ui.theme
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -137,7 +136,6 @@ fun veilFade(
     )
 )
 
-@OptIn(ExperimentalAnimationApi::class)
 fun veilFadeIn(
     initialColor: Color,
     durationMillis: Int = DefaultMotionDuration,
@@ -147,7 +145,6 @@ fun veilFadeIn(
         initialColor = initialColor
     )
 
-@OptIn(ExperimentalAnimationApi::class)
 fun veilFadeOut(
     initialColor: Color,
     durationMillis: Int = DefaultMotionDuration,

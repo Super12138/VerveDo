@@ -3,7 +3,6 @@ package cn.super12138.todo.ui.pages.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import cn.super12138.todo.utils.VibrationUtils
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDeveloperOptionsPadding(
     onNavigateUp: () -> Unit,
