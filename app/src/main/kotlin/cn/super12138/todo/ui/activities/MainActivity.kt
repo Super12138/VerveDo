@@ -13,39 +13,28 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.datastore.core.IOException
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation3.runtime.NavKey
 import cn.super12138.todo.constants.Constants
-import cn.super12138.todo.logic.SettingsRepository
 import cn.super12138.todo.ui.VerveDoDefaults
 import cn.super12138.todo.ui.components.ActivityConfigure
 import cn.super12138.todo.ui.components.Confetti
 import cn.super12138.todo.ui.navigation.TopNavigation
 import cn.super12138.todo.ui.navigation.VerveDoDestinations
-import cn.super12138.todo.ui.navigation.VerveDoScreen
-import cn.super12138.todo.ui.navigation.rememberTopLevelBackStack
 import cn.super12138.todo.ui.theme.VerveDoTheme
 import cn.super12138.todo.ui.widget.all.AllIncompleteWidget
 import cn.super12138.todo.ui.widget.today.TodayTaskWidget
 import cn.super12138.todo.utils.VibrationUtils
 import cn.super12138.todo.utils.configureEdgeToEdge
 import cn.super12138.todo.utils.isDark
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import org.koin.android.ext.android.get
 import org.koin.compose.viewmodel.koinViewModel
-import timber.log.Timber
 
 class MainActivity : ComponentActivity() {
     val allIncompleteWidget = AllIncompleteWidget()
@@ -56,32 +45,17 @@ class MainActivity : ComponentActivity() {
         configureEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        Timber.tag("MainActivity")
-
-        val settingsRepository: SettingsRepository = get()
-
         setContent {
-            val mainViewModel: MainViewModel = koinViewModel()
-            val appearanceUiState by mainViewModel.appearanceUiState.collectAsStateWithLifecycle()
-            val secureMode by mainViewModel.secureModeFlow.collectAsStateWithLifecycle(Constants.PREF_SECURE_MODE_DEFAULT)
-            val hapticFeedback by mainViewModel.hapticFeedbackFlow.collectAsStateWithLifecycle(
+            val viewModel: MainViewModel = koinViewModel()
+            val appearanceUiState by viewModel.appearanceUiState.collectAsStateWithLifecycle()
+            val secureMode by viewModel.secureModeFlow.collectAsStateWithLifecycle(Constants.PREF_SECURE_MODE_DEFAULT)
+            val hapticFeedback by viewModel.hapticFeedbackFlow.collectAsStateWithLifecycle(
                 initialValue = Constants.PREF_HAPTIC_FEEDBACK_DEFAULT
             )
-            val isConfettiVisible by mainViewModel.isConfettiVisible
+            val isConfettiVisible by viewModel.isConfettiVisible
             val navigationScaffoldState = rememberNavigationSuiteScaffoldState()
 
-            val startupDestination = remember {
-                runBlocking {
-                    settingsRepository.startupPage
-                        .catch { e ->
-                            if (e !is IOException) throw e
-                            Timber.e(e, "Failed to get startup page, fallback to overview page.")
-                            emit(VerveDoDestinations.Overview)
-                        }
-                        .firstOrNull() ?: VerveDoDestinations.Overview
-                }.toScreen()
-            }
-            val backStack = rememberTopLevelBackStack(startupDestination)
+            val topBackStack = viewModel.backStack
 
             ActivityConfigure(
                 window = window,
@@ -91,9 +65,9 @@ class MainActivity : ComponentActivity() {
             )
 
             // 当BackStack出现非顶层路由时，隐藏底部导航栏
-            LaunchedEffect(backStack.backStack.lastOrNull()) {
+            LaunchedEffect(topBackStack.backStack.lastOrNull()) {
                 val isTopLevel =
-                    backStack.backStack.lastOrNull() in VerveDoDestinations.entries.map { it.route }
+                    topBackStack.backStack.lastOrNull() in VerveDoDestinations.entries.map { it.route }
                 if (isTopLevel) {
                     if (navigationScaffoldState.currentValue != NavigationSuiteScaffoldValue.Visible) navigationScaffoldState.show()
                 } else {
@@ -118,7 +92,7 @@ class MainActivity : ComponentActivity() {
                         state = navigationScaffoldState,
                         navigationSuiteItems = {
                             VerveDoDestinations.entries.forEach { destination ->
-                                val selected = destination.route == backStack.topLevelKey
+                                val selected = destination.route == topBackStack.topLevelKey
                                 item(
                                     icon = {
                                         Crossfade(selected) {
@@ -139,7 +113,7 @@ class MainActivity : ComponentActivity() {
                                     selected = selected,
                                     onClick = {
                                         VibrationUtils.performHapticFeedback(view)
-                                        backStack.addTopLevel(destination.route)
+                                        topBackStack.addTopLevel(destination.route)
                                     }
                                 )
                             }
@@ -148,13 +122,13 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize()
                     ) {
                         TopNavigation(
-                            backStack = backStack,
+                            backStack = topBackStack,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
                     Confetti(
                         visible = isConfettiVisible,
-                        onVisibilityChange = { mainViewModel.setConfettiVisibility(it) },
+                        onVisibilityChange = { viewModel.setConfettiVisibility(it) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -170,10 +144,4 @@ class MainActivity : ComponentActivity() {
             todayTaskWidget.updateAll(applicationContext)
         }
     }
-}
-
-private fun VerveDoDestinations.toScreen(): NavKey = when (this) {
-    VerveDoDestinations.Overview -> VerveDoScreen.Overview
-    VerveDoDestinations.Tasks -> VerveDoScreen.Tasks
-    VerveDoDestinations.Settings -> VerveDoScreen.Settings.Main
 }
