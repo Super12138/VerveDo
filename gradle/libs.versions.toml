@@ -25,7 +25,7 @@ kotlinDatetime = "0.8.0-0.6.x-compat"
 # Koin
 koinBom = "4.2.2"
 # Kotlin Csv
-kotlinCsv = "2.1.0"
+kotlinCsv = "2.1.1"
 # Timber
 timber = "5.0.1"
 # Test
