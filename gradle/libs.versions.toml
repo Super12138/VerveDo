@@ -21,7 +21,7 @@ konfetti = "2.2.0"
 # Kotlin
 kotlinCoroutines = "1.11.0"
 kotlinSerialization = "1.13.0"
-kotlinDatetime = "0.8.0-0.6.x-compat"
+kotlinDatetime = "0.9.0-0.6.x-compat"
 # Koin
 koinBom = "4.2.2"
 # Kotlin Csv
